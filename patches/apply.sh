@@ -8,8 +8,16 @@ case "${1:-apply}" in
 esac
 
 top=${T:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)}
-if [[ ${APOLLO_ENABLE_FBE:-false} == true ]]; then
-    bash "$top/device/sony/apollo/compat/fbe/platform.sh" check
+# Before lunch, check Apollo when its tree is present. Other Tama products
+# do not require the Apollo platform changes.
+target=${TARGET_DEVICE:-${TARGET_PRODUCT:-}}
+if [[ $target == apollo || $target == *_apollo ||
+      ( -z $target && -f "$top/device/sony/apollo/BoardConfig.mk" ) ]]; then
+    case ${APOLLO_ENABLE_FBE-true} in
+        true) bash "$top/device/sony/apollo/compat/fbe/platform.sh" check ;;
+        false) echo 'Apollo: FBE disabled by explicit override.' ;;
+        *) echo 'Apollo: APOLLO_ENABLE_FBE must be true or false.' >&2; exit 1 ;;
+    esac
 fi
 st=$top/vendor/qcom/opensource/audio-hal/st-hal
 if [[ ! -f "$st/sound_trigger_hw.c" || ! -f "$st/sound_trigger_hw.h" ]]; then

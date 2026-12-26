@@ -5,11 +5,11 @@ Common device tree for Sony tama devices
 
 ### ROM integration
 
-Build the product normally. No patch step is required. Existing build wrappers
-can keep calling `bash device/sony/tama-common/patches/apply.sh apply` for a
-read-only dependency check. `revert` leaves the checkout untouched.
+Existing build wrappers can keep calling
+`bash device/sony/tama-common/patches/apply.sh apply` for a read-only
+dependency check. `revert` leaves the checkout untouched.
 
-For optional Apollo file-based encryption on Linux 4.9, see
+Apollo defaults to file-based encryption on Linux 4.9. See
 `device/sony/apollo/compat/fbe/README.md` for the one-time platform restore
 and the clean-install requirements. The dependency check stays read-only.
 
