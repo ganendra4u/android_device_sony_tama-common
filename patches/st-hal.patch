@@ -1,0 +1,29 @@
+diff --git a/sound_trigger_hw.c b/sound_trigger_hw.c
+--- a/sound_trigger_hw.c
++++ b/sound_trigger_hw.c
+@@ -78,6 +78,10 @@
+ #define XSTR(x) STR(x)
+ #define STR(x) #x
+
++#ifndef LINUX_ENABLED
++int dbg_trace_max_lab_reads;
++#endif
++
+ /* count of sound trigger hal clients */
+ static unsigned int stdev_ref_cnt = 0;
+ static pthread_mutex_t stdev_init_lock;
+diff --git a/sound_trigger_hw.h b/sound_trigger_hw.h
+--- a/sound_trigger_hw.h
++++ b/sound_trigger_hw.h
+@@ -309,11 +309,7 @@ do {\
+     }\
+ } while (0)
+
+-#ifdef LINUX_ENABLED
+ extern int dbg_trace_max_lab_reads;
+-#else
+-int dbg_trace_max_lab_reads;
+-#endif
+
+ #define ST_DBG_ATRACE_ASYNC_BEGIN_IF(cond, name, cookie)\
+ do {\

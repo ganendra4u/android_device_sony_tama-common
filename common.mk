@@ -11,6 +11,20 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 # Get non-open-source specific aspects
 $(call inherit-product-if-exists, vendor/sony/tama-common/tama-common-vendor.mk)
 
+# The Sony vendor package supplies WfdCommon and WfdService.
+TARGET_PROVIDES_WFD := true
+
+# Select the QCOM mount points and the same RFS links as the Sony vendor layout.
+PRODUCT_PACKAGES += \
+    vendor_bt_firmware_mountpoint \
+    vendor_dsp_mountpoint \
+    vendor_firmware_mnt_mountpoint
+
+PRODUCT_PACKAGES += $(foreach subsystem,apq_gnss mdm_adsp mdm_cdsp mdm_mpss mdm_slpi mdm_tn msm_adsp msm_cdsp msm_mpss msm_slpi, \
+    $(foreach link,hlos ramdumps readonly_firmware readwrite shared,rfs_$(subsystem)_$(link)_symlink))
+PRODUCT_PACKAGES += $(foreach subsystem,apq_gnss mdm_adsp mdm_mpss msm_adsp msm_cdsp msm_mpss msm_slpi, \
+    rfs_$(subsystem)_readonly_vendor_firmware_symlink)
+
 # Setup dalvik vm configs
 ifeq ($(TARGET_HAS_6GB_RAM),false)
 $(call inherit-product, frameworks/native/build/phone-xhdpi-4096-dalvik-heap.mk)
@@ -425,9 +439,11 @@ PRODUCT_PACKAGES += \
     android.hardware.sensors@2.0.vendor \
     libsensorndkbridge
 
-# Quick Tap
+# GMS already installs the same Quick Tap configuration.
+ifeq ($(WITH_GMS),false)
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/quick_tap.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/sysconfig/quick_tap.xml
+endif
 
 PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
     persist.columbus.use_ap_sensor=false

@@ -3,9 +3,15 @@ T=${T:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)}
 P=$T/device/sony/tama-common/patches
 L=$P/hardware_interfaces_light_2.0.tar.gz
 M=$T/.apollo_light
+ST=$T/vendor/qcom/opensource/audio-hal/st-hal
+ST_PATCH=$P/st-hal.patch
 rc=0
 case "${1:-apply}" in
   apply)
+    # Keep a single definition of the trace counter on Android with -fno-common.
+    if [ -f "$ST/sound_trigger_hw.c" ] && ! git -C "$ST" apply --reverse --check -q "$ST_PATCH"; then
+      git -C "$ST" apply "$ST_PATCH" && touch "$T/.apollo_sthal" || rc=1
+    fi
     python3 - "$T/frameworks/native/libs/ui/Android.bp" "$T/system/memory/libmeminfo/sysmeminfo.cpp" <<'PYEOF' || rc=1
 import re, sys
 ui, mi = sys.argv[1:3]
@@ -52,6 +58,9 @@ PYEOF
       mkdir -p "$T/hardware/interfaces/light" && tar -xzf "$L" -C "$T/hardware/interfaces/light" && touch "$M" || { echo "gagal: light/2.0"; rc=1; }
     fi;;
   revert)
+    if [ -f "$T/.apollo_sthal" ]; then
+      git -C "$ST" apply --reverse "$ST_PATCH" && rm -f "$T/.apollo_sthal" || rc=1
+    fi
     git -C "$T/frameworks/native" checkout -- libs/ui/Android.bp
     git -C "$T/system/memory/libmeminfo" checkout -- sysmeminfo.cpp
     [ -f "$M" ] && rm -rf "$T/hardware/interfaces/light/2.0" "$M";;

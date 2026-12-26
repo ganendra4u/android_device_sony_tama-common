@@ -256,6 +256,7 @@ DEVICE_PRODUCT_COMPATIBILITY_MATRIX_FILE += $(COMMON_PATH)/product_framework_mat
 DEVICE_PRODUCT_COMPATIBILITY_MATRIX_FILE += $(COMMON_PATH)/vintf/framework_compatibility_matrix.xml
 
 
-# libui: izinkan gralloc mapper 2.x/3.x (blob Android 10)
-SOONG_CONFIG_NAMESPACES += libui
+# The Sony Android 10 display blobs use the gralloc 2.x mapper.
+$(call soong_config_set_bool,libui,legacy_gralloc,true)
+
 SELINUX_IGNORE_NEVERALLOWS := true
