@@ -8,6 +8,9 @@ case "${1:-apply}" in
 esac
 
 top=${T:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)}
+if [[ ${APOLLO_ENABLE_FBE:-false} == true ]]; then
+    bash "$top/device/sony/apollo/compat/fbe/platform.sh" check
+fi
 st=$top/vendor/qcom/opensource/audio-hal/st-hal
 if [[ ! -f "$st/sound_trigger_hw.c" || ! -f "$st/sound_trigger_hw.h" ]]; then
     echo "Tama: missing Qualcomm Sound Trigger sources in $st" >&2

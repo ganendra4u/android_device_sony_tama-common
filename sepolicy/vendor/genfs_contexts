@@ -1,3 +1,4 @@
+genfscon sysfs /devices/virtual/input/input3/chip_pow    u:object_r:sysfs_camera:s0
 genfscon sysfs /devices/virtual/input/input4/chip_pow    u:object_r:sysfs_camera:s0
 
 genfscon sysfs /devices/platform/soc/soc:fpc1145		u:object_r:sysfs_fingerprint:s0

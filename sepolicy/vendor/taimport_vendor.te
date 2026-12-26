@@ -50,3 +50,7 @@ allow taimport_vendor bluetooth_vendor_data_file:file { create_file_perms };
 # /persist/wlan
 allow taimport_vendor persist_wlan_file:dir { rw_dir_perms };
 allow taimport_vendor persist_wlan_file:file { create_file_perms };
+
+# Qualcomm labels /mnt/vendor/persist/wlan with its own WCNSS type.
+allow taimport_vendor vendor_persist_wcnss_service_file:dir { add_name remove_name write };
+allow taimport_vendor vendor_persist_wcnss_service_file:file { create getattr open unlink write };

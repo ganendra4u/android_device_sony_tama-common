@@ -1,10 +1,17 @@
 LOCAL_PATH := $(call my-dir)
 
+# Follow the recovery fstab source selected by BoardConfig. The genrule is
+# exported to Make as an uninstallable ETC module (build/make/core/Makefile).
+tama_fstab := $(TARGET_RECOVERY_FSTAB)
+ifeq ($(TARGET_RECOVERY_FSTAB_GENRULE),gen_tama_fstab_fbe_v1)
+tama_fstab := $(call intermediates-dir-for,ETC,$(TARGET_RECOVERY_FSTAB_GENRULE))/$(TARGET_RECOVERY_FSTAB_GENRULE)
+endif
+
 include $(CLEAR_VARS)
 LOCAL_MODULE        := fstab.qcom
 LOCAL_MODULE_TAGS   := optional
 LOCAL_MODULE_CLASS  := ETC
-LOCAL_SRC_FILES     := etc/fstab.qcom
+LOCAL_PREBUILT_MODULE_FILE := $(tama_fstab)
 LOCAL_REQUIRED_MODULES := fstab.qcom_ramdisk
 LOCAL_MODULE_PATH   := $(TARGET_OUT_VENDOR_ETC)
 include $(BUILD_PREBUILT)
@@ -14,9 +21,10 @@ LOCAL_MODULE       := fstab.qcom_ramdisk
 LOCAL_MODULE_STEM  := fstab.qcom
 LOCAL_MODULE_TAGS  := optional
 LOCAL_MODULE_CLASS := ETC
-LOCAL_SRC_FILES    := etc/fstab.qcom
+LOCAL_PREBUILT_MODULE_FILE := $(tama_fstab)
 LOCAL_MODULE_PATH  := $(TARGET_RECOVERY_ROOT_OUT)/first_stage_ramdisk
 include $(BUILD_PREBUILT)
+tama_fstab :=
 
 include $(CLEAR_VARS)
 LOCAL_MODULE        := idd.fstab

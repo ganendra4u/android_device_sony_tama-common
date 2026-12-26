@@ -10,3 +10,13 @@ prebuilt_hidl_interfaces {
         "vendor.somc.hardware.modemswitcher@1.0::IModemSwitcher",
     ],
 }
+
+// Generate the same fstab for vendor, the first-stage ramdisk and recovery.
+genrule {
+    name: "gen_tama_fstab_fbe_v1",
+    srcs: ["rootdir/etc/fstab.qcom"],
+    tool_files: ["rootdir/fbe_v1.sed"],
+    out: ["fstab.qcom"],
+    cmd: "sed -f $(location rootdir/fbe_v1.sed) $(in) > $(out) && " +
+        "test $$(grep -c 'fileencryption=aes-256-xts:aes-256-cts:v1$$' $(out)) -eq 2",
+}

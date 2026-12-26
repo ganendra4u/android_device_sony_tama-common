@@ -1,0 +1,2 @@
+allow vendor_qti self:socket { create ioctl };
+allowxperm vendor_qti self:socket ioctl IPC_ROUTER_IOCTL_BIND_CONTROL_PORT;

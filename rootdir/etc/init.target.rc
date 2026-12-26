@@ -56,7 +56,7 @@ on post-fs
     write /dev/ipa 1
 
 on post-fs-data
-    mkdir /data/tombstones 0771 system system
+    # Platform init already sets the encryption policy on /data/tombstones.
     mkdir /tombstones/modem 0771 system system
     mkdir /tombstones/lpass 0771 system system
     mkdir /tombstones/wcnss 0771 system system

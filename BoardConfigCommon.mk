@@ -219,6 +219,7 @@ TARGET_USES_PRE_UPLINK_FEATURES_NETMGRD := true
 VENDOR_SECURITY_PATCH := $(PLATFORM_SECURITY_PATCH)
 
 # SELinux
+include device/lineage/sepolicy/libion/sepolicy.mk
 include device/lineage/sepolicy/libperfmgr/sepolicy.mk
 include device/qcom/sepolicy_vndr/SEPolicy.mk
 $(call soong_config_set_bool,libion,legacy_impl,true)
@@ -251,8 +252,6 @@ WPA_SUPPLICANT_VERSION := VER_0_8_X
 # Inherit from the proprietary version
 -include vendor/sony/tama-common/BoardConfigVendor.mk
 
-BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
-
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += $(COMMON_PATH)/device_framework_matrix_legacy.xml
 DEVICE_PRODUCT_COMPATIBILITY_MATRIX_FILE += $(COMMON_PATH)/product_framework_matrix.xml
 
@@ -261,5 +260,3 @@ DEVICE_PRODUCT_COMPATIBILITY_MATRIX_FILE += $(COMMON_PATH)/vintf/framework_compa
 
 # The Sony Android 10 display blobs use the gralloc 2.x mapper.
 $(call soong_config_set_bool,libui,legacy_gralloc,true)
-
-SELINUX_IGNORE_NEVERALLOWS := true

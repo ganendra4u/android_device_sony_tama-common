@@ -24,6 +24,7 @@ persist.vendor.data.mode=concurrent
 ro.vendor.use_data_netmgrd=true
 
 # Graphics
+ro.config.avoid_gfx_accel=true
 debug.sf.enable_hwc_vds=1
 debug.sf.latch_unsignaled=1
 debug.sf.disable_backpressure=1
