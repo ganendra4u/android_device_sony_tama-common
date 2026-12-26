@@ -1,6 +1,7 @@
 cc_prebuilt_binary {
     name: "android.hardware.nfc@1.1-service.cxd22xx",
     srcs: ["vendor/bin/hw/android.hardware.nfc@1.1-service.cxd22xx"],
+    init_rc: ["vendor/etc/init/android.hardware.nfc@1.1-service.cxd22xx.rc"],
     vendor: true,
     relative_install_path: "hw",
     compile_multilib: "64",

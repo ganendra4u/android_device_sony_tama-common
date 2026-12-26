@@ -326,6 +326,12 @@ PRODUCT_PACKAGES += \
 $(call soong_config_set_bool,livedisplay_sdm,enable_dm,false)
 
 # Lights
+# Sony's camera blobs also link the legacy HIDL library. Supply just that
+# library from this tree when the platform no longer ships the interface.
+ifeq ($(wildcard hardware/interfaces/light/2.0/Android.bp),)
+$(call soong_config_set_bool,sony_tama,provide_light_2_0,true)
+endif
+
 PRODUCT_PACKAGES += \
     android.hardware.light-service.lineage \
     android.hardware.light@2.0.vendor
@@ -378,6 +384,17 @@ PRODUCT_PACKAGES += \
     android.hardware.nfc@1.1-service.cxd22xx \
     com.android.nfc_extras \
     Tag
+
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/nfc/vendor/etc/libnfc-cxd22xx.conf:$(TARGET_COPY_OUT_VENDOR)/etc/libnfc-cxd22xx.conf \
+    $(LOCAL_PATH)/nfc/vendor/etc/libnfc-cxd-224x02010010.conf:$(TARGET_COPY_OUT_VENDOR)/etc/libnfc-cxd-224x02010010.conf \
+    $(LOCAL_PATH)/nfc/vendor/etc/libnfc-cxd-224x02310011.conf:$(TARGET_COPY_OUT_VENDOR)/etc/libnfc-cxd-224x02310011.conf \
+    $(LOCAL_PATH)/nfc/vendor/etc/nfc_settings.conf:$(TARGET_COPY_OUT_VENDOR)/etc/nfc_settings.conf \
+    $(LOCAL_PATH)/nfc/vendor/firmware/cxd224x_firmware_ES1.0.bin:$(TARGET_COPY_OUT_VENDOR)/firmware/cxd224x_firmware_ES1.0.bin \
+    $(LOCAL_PATH)/nfc/vendor/firmware/cxd224x_firmware_ES1.1.bin:$(TARGET_COPY_OUT_VENDOR)/firmware/cxd224x_firmware_ES1.1.bin \
+    $(LOCAL_PATH)/nfc/system/etc/felica/common.cfg:$(TARGET_COPY_OUT_SYSTEM)/etc/felica/common.cfg \
+    $(LOCAL_PATH)/nfc/system/etc/felica/mfm.cfg:$(TARGET_COPY_OUT_SYSTEM)/etc/felica/mfm.cfg \
+    $(LOCAL_PATH)/nfc/system/etc/felica/mfs.cfg:$(TARGET_COPY_OUT_SYSTEM)/etc/felica/mfs.cfg
 
 # Secure Element
 PRODUCT_PACKAGES += \
@@ -520,15 +537,3 @@ PRODUCT_COPY_FILES += \
 PRODUCT_DEFAULT_PROPERTY_OVERRIDES += \
     ro.surface_flinger.force_hwc_copy_for_virtual_displays=true \
     ro.surface_flinger.max_virtual_display_dimension=4096
-
-
-PRODUCT_COPY_FILES += device/sony/tama-common/nfc/vendor/etc/libnfc-cxd22xx.conf:$(TARGET_COPY_OUT_VENDOR)/etc/libnfc-cxd22xx.conf
-PRODUCT_COPY_FILES += device/sony/tama-common/nfc/vendor/etc/libnfc-cxd-224x02010010.conf:$(TARGET_COPY_OUT_VENDOR)/etc/libnfc-cxd-224x02010010.conf
-PRODUCT_COPY_FILES += device/sony/tama-common/nfc/vendor/etc/libnfc-cxd-224x02310011.conf:$(TARGET_COPY_OUT_VENDOR)/etc/libnfc-cxd-224x02310011.conf
-PRODUCT_COPY_FILES += device/sony/tama-common/nfc/vendor/etc/nfc_settings.conf:$(TARGET_COPY_OUT_VENDOR)/etc/nfc_settings.conf
-PRODUCT_COPY_FILES += device/sony/tama-common/nfc/vendor/etc/init/android.hardware.nfc@1.1-service.cxd22xx.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/android.hardware.nfc@1.1-service.cxd22xx.rc
-PRODUCT_COPY_FILES += device/sony/tama-common/nfc/vendor/firmware/cxd224x_firmware_ES1.1.bin:$(TARGET_COPY_OUT_VENDOR)/firmware/cxd224x_firmware_ES1.1.bin
-PRODUCT_COPY_FILES += device/sony/tama-common/nfc/vendor/firmware/cxd224x_firmware_ES1.0.bin:$(TARGET_COPY_OUT_VENDOR)/firmware/cxd224x_firmware_ES1.0.bin
-PRODUCT_COPY_FILES += device/sony/tama-common/nfc/system/etc/felica/common.cfg:$(TARGET_COPY_OUT_SYSTEM)/etc/felica/common.cfg
-PRODUCT_COPY_FILES += device/sony/tama-common/nfc/system/etc/felica/mfm.cfg:$(TARGET_COPY_OUT_SYSTEM)/etc/felica/mfm.cfg
-PRODUCT_COPY_FILES += device/sony/tama-common/nfc/system/etc/felica/mfs.cfg:$(TARGET_COPY_OUT_SYSTEM)/etc/felica/mfs.cfg

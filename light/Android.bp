@@ -1,0 +1,88 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// vendor.semc.hardware.light@1.0 needs the frozen AOSP C++ ABI. Avoid
+// registering a second platform hidl_interface or starting a second service.
+genrule_defaults {
+    name: "tama_light_hidl_defaults",
+    enabled: select(soong_config_variable("sony_tama", "provide_light_2_0"), {
+        true: true,
+        default: false,
+    }),
+    tools: ["hidl-gen"],
+    srcs: [
+        "2.0/ILight.hal",
+        "2.0/types.hal",
+        "current.txt",
+        ":android.hidl.base@1.0_hal",
+        ":checked_in_hidl_current",
+    ],
+}
+
+tama_light_hidl = "$(location hidl-gen) -R -F -p . -o $(genDir) " +
+    "-randroid.hardware.light:device/sony/tama-common/light " +
+    "-randroid.hidl:system/libhidl/transport "
+
+genrule {
+    name: "tama_light_hidl_srcs",
+    defaults: ["tama_light_hidl_defaults"],
+    cmd: tama_light_hidl + "-L c++-sources android.hardware.light@2.0",
+    out: [
+        "android/hardware/light/2.0/LightAll.cpp",
+        "android/hardware/light/2.0/types.cpp",
+    ],
+}
+
+genrule {
+    name: "tama_light_hidl_headers",
+    defaults: ["tama_light_hidl_defaults"],
+    cmd: tama_light_hidl + "-L c++-headers android.hardware.light@2.0",
+    out: [
+        "android/hardware/light/2.0/BnHwLight.h",
+        "android/hardware/light/2.0/BpHwLight.h",
+        "android/hardware/light/2.0/BsLight.h",
+        "android/hardware/light/2.0/IHwLight.h",
+        "android/hardware/light/2.0/ILight.h",
+        "android/hardware/light/2.0/hwtypes.h",
+        "android/hardware/light/2.0/types.h",
+    ],
+}
+
+// The Sony vendor namespace imports tama-common before the global namespace.
+// A disabled module with the platform name would still shadow the real one.
+soong_config_module_type {
+    name: "tama_light_library",
+    module_type: "cc_library_shared",
+    config_namespace: "sony_tama",
+    bool_variables: ["provide_light_2_0"],
+    properties: [
+        "name",
+        "enabled",
+    ],
+}
+
+tama_light_library {
+    soong_config_variables: {
+        provide_light_2_0: {
+            name: "android.hardware.light@2.0",
+            conditions_default: {
+                name: "tama_light_hidl_unused",
+                enabled: false,
+            },
+        },
+    },
+    defaults: ["hidl-module-defaults"],
+    vendor_available: true,
+    generated_sources: ["tama_light_hidl_srcs"],
+    generated_headers: ["tama_light_hidl_headers"],
+    export_generated_headers: ["tama_light_hidl_headers"],
+    shared_libs: [
+        "libhidlbase",
+        "liblog",
+        "libutils",
+        "libcutils",
+    ],
+    export_shared_lib_headers: [
+        "libhidlbase",
+        "libutils",
+    ],
+}
