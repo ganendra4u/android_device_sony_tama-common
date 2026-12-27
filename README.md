@@ -21,6 +21,15 @@ and the clean-install requirements. The dependency check stays read-only.
 - When `hardware/interfaces/light/2.0/Android.bp` is absent, `light/` provides
   the frozen HIDL library used by Sony's camera blobs. The Lineage light
   service remains responsible for controlling the LEDs.
-- `BoardConfigCommon.mk` selects `libui.legacy_gralloc`. On a different ROM,
-  check that libui supports this option and that libmeminfo handles an absent
-  GPU BPF map. Both are supported by the Android 17 QPR2 sources used here.
+- `BoardConfigCommon.mk` selects `libui.legacy_gralloc` and
+  `libui.vendor_legacy_graphic_buffer_layout`. On a different ROM, check
+  both options and how libmeminfo handles an absent GPU BPF map. Sony's
+  32-bit `libsomc_chokoballpal` allocates only 160 bytes per `GraphicBuffer`.
+- Keep the matching `vendor/sony/tama-common` checkout. `extract-files.py`
+  routes three EGL calls in `libsomc_chokoballcmn` through the 32-bit
+  `libtama_camera_egl` library in `camera/`. This serializes display lookup,
+  initialization and termination across Sony's image processing threads.
+- For a camera smoke test, toggle the torch several times, then open the
+  camera, take a flash photo and switch between front and rear repeatedly.
+  Check `adb shell dumpsys media.camera` for provider restarts and logcat
+  for `libcameralight` errors or denials on `ires_ua` and `als_power_state`.

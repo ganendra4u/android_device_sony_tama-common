@@ -25,11 +25,21 @@ if [[ ! -f "$st/sound_trigger_hw.c" || ! -f "$st/sound_trigger_hw.h" ]]; then
     exit 1
 fi
 
+# Older vendor checkouts still call Adreno directly from the Sony workers.
+camera=$top/vendor/sony/tama-common/proprietary/vendor/lib/libsomc_chokoballcmn.so
+if [[ -f "$camera" ]] && ! grep -aFq 'libtama_camera_egl.so' "$camera"; then
+    echo 'Tama: sync vendor/sony/tama-common or re-extract the camera libraries with this tree.' >&2
+    exit 1
+fi
+
 # Other ROM branches may implement these features differently.
 ui=$top/frameworks/native/libs/ui/Android.bp
 mi=$top/system/memory/libmeminfo/sysmeminfo.cpp
 if [[ -f "$ui" ]] && ! grep -q 'LEGACY_GRALLOC' "$ui"; then
     echo 'Tama: check whether this ROM supports the legacy gralloc mapper.' >&2
+fi
+if [[ -f "$ui" ]] && ! grep -q 'vendor_legacy_graphic_buffer_layout' "$ui"; then
+    echo 'Tama: verify that vendor libui fits the Sony camera GraphicBuffer allocation (160 bytes on ARM).' >&2
 fi
 if [[ -f "$mi" ]] && grep -q 'kBpfGpuMemTotalMap' "$mi" && ! grep -q 'access(kBpfGpuMemTotalMap' "$mi"; then
     echo 'Tama: check how libmeminfo handles a missing GPU BPF map.' >&2

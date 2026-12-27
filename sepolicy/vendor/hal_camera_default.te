@@ -28,5 +28,11 @@ allow hal_camera_default self:socket create_socket_perms;
 allowxperm hal_camera_default self:socket ioctl msm_sock_ipc_ioctls;
 allow hal_camera_default sysfs_kgsl:file r_file_perms;
 
+# libcameralight follows /sys/class/leds/led:* to the PMI8998 controller.
+allow hal_camera_default sysfs_leds:lnk_file read;
 allow hal_camera_default sysfs_leds:dir r_dir_perms;
 allow hal_camera_default sysfs_leds:file rw_file_perms;
+
+# libcameralight reads battery/voltage_now before driving the flash.
+allow hal_camera_default vendor_sysfs_battery_supply:dir search;
+allow hal_camera_default vendor_sysfs_battery_supply:file { getattr open read };

@@ -68,6 +68,15 @@
 /dev/sony_camera0		u:object_r:sony_camera_device:s0
 /dev/sony_camera1		u:object_r:sony_camera_device:s0
 
+# Preserve the PMI8998 flash controller's genfs label across ueventd restorecon.
+# The generic Qualcomm rule otherwise treats it as a display controller.
+/sys/devices/platform/soc/c440000\.qcom,spmi/spmi-0/spmi0-03/c440000\.qcom,spmi:qcom,pmi8998@3:qcom,leds@d300/leds(/.*)?    u:object_r:sysfs_leds:s0
+
+# TCS3490: rgbcir_sensor is a symlink to the input device. Keep the
+# non-specific attribute names limited to the same slots as chip_pow.
+/sys/devices/virtual/input/input[0-9]+/als_(Itime|all|auto_gain|blue|channel|clear|gain|green|persist|power_state|red|thres|thresh_deltaP)    u:object_r:sysfs_camera:s0
+/sys/devices/virtual/input/input[34]/(chip_id|notify)    u:object_r:sysfs_camera:s0
+
 # SoMC camera sockets
 /dev/socket/cammw_excal:ipc:9000		u:object_r:hal_camera_somc_socket:s0
 /dev/socket/cammw_excal:ipc:9001		u:object_r:hal_camera_somc_socket:s0

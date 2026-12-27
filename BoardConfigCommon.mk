@@ -260,3 +260,7 @@ DEVICE_PRODUCT_COMPATIBILITY_MATRIX_FILE += $(COMMON_PATH)/vintf/framework_compa
 
 # The Sony Android 10 display blobs use the gralloc 2.x mapper.
 $(call soong_config_set_bool,libui,legacy_gralloc,true)
+
+# libsomc_chokoballpal allocates 0xa0 bytes for a 32-bit GraphicBuffer.
+# Keep the new DependencyMonitor in system libui only.
+$(call soong_config_set_bool,libui,vendor_legacy_graphic_buffer_layout,true)

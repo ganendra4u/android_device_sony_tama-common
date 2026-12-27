@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+
+cc_library_shared {
+    name: "libtama_camera_egl",
+    vendor: true,
+    compile_multilib: "32",
+    srcs: ["CameraEgl.cpp"],
+    shared_libs: ["libEGL"],
+}

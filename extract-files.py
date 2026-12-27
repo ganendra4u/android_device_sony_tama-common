@@ -83,6 +83,10 @@ blob_fixups: blob_fixups_user_type = {
     'vendor/etc/init/init.sony-modem-switcher.rc': blob_fixup()
         .regex_replace('/system/bin/sony-modem-switcher', '/vendor/bin/sony-modem-switcher')
         .regex_replace('persist.somc.cust.modem(0|1)', 'persist.vendor.somc.sim\\1'),
+    # Route only the camera's display lifecycle calls through the Tama lock.
+    'vendor/lib/libsomc_chokoballcmn.so': blob_fixup()
+        .binary_regex_replace(b'(?<=\x00)egl(GetDisplay|Initialize|Terminate)\x00', b'ckb\\1\x00')
+        .add_needed('libtama_camera_egl.so'),
 }  # fmt: skip
 
 module = ExtractUtilsModule(
