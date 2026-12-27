@@ -9,9 +9,11 @@ Existing build wrappers can keep calling
 `bash device/sony/tama-common/patches/apply.sh apply` for a read-only
 dependency check. `revert` leaves the checkout untouched.
 
-Apollo defaults to file-based encryption on Linux 4.9. See
-`device/sony/apollo/compat/fbe/README.md` for the one-time platform restore
-and the clean-install requirements. The dependency check stays read-only.
+Apollo defaults to file-based encryption on Linux 4.9. Apollo product
+configuration automatically prepares init and vold after a sync. Before
+lunch, `apply` accepts compatible clean sources. After lunch, `check` verifies
+that FBE support is present. See `device/sony/apollo/compat/fbe/README.md`
+for details and clean-install requirements.
 
 - `nfc/` supplies the CXD22xx HAL, init service, firmware and FeliCa files.
   `rootdir/` installs `libnfc-nci.conf` and the device permissions.

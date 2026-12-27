@@ -14,7 +14,15 @@ target=${TARGET_DEVICE:-${TARGET_PRODUCT:-}}
 if [[ $target == apollo || $target == *_apollo ||
       ( -z $target && -f "$top/device/sony/apollo/BoardConfig.mk" ) ]]; then
     case ${APOLLO_ENABLE_FBE-true} in
-        true) bash "$top/device/sony/apollo/compat/fbe/platform.sh" check ;;
+        true)
+            # Before lunch, accept clean sources that Apollo can prepare.
+            # Keep explicit checks strict and both modes read-only.
+            fbe_mode=check
+            if [[ ${1:-apply} == apply && -f "$top/device/sony/apollo/compat/fbe/prepare_fbe.py" ]]; then
+                fbe_mode=preflight
+            fi
+            bash "$top/device/sony/apollo/compat/fbe/platform.sh" "$fbe_mode"
+            ;;
         false) echo 'Apollo: FBE disabled by explicit override.' ;;
         *) echo 'Apollo: APOLLO_ENABLE_FBE must be true or false.' >&2; exit 1 ;;
     esac
