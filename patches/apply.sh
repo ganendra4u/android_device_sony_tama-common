@@ -49,7 +49,7 @@ fi
 if [[ -f "$ui" ]] && ! grep -q 'vendor_legacy_graphic_buffer_layout' "$ui"; then
     echo 'Tama: verify that vendor libui fits the Sony camera GraphicBuffer allocation (160 bytes on ARM).' >&2
 fi
-if [[ -f "$mi" ]] && grep -q 'kBpfGpuMemTotalMap' "$mi" && ! grep -q 'access(kBpfGpuMemTotalMap' "$mi"; then
+if [[ -f "$mi" ]] && grep -q 'kBpfGpuMemTotalMap' "$mi" && ! grep -Eq '(access|map\.init)\(kBpfGpuMemTotalMap' "$mi"; then
     echo 'Tama: check how libmeminfo handles a missing GPU BPF map.' >&2
 fi
 echo 'Tama: dependency check complete. No source files changed.'

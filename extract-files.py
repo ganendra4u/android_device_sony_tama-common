@@ -21,10 +21,7 @@ from extract_utils.main import (
 namespace_imports = [
     'device/sony/tama-common',
     'hardware/qcom-caf/sdm845',
-    'hardware/qcom-caf/wlan',
-    'vendor/qcom/opensource/commonsys-intf/display',
-    'vendor/qcom/opensource/commonsys/display',
-    'vendor/qcom/opensource/dataservices',
+    'hardware/qcom/wlan/qcwcn',
     'vendor/qcom/opensource/display',
 ]
 

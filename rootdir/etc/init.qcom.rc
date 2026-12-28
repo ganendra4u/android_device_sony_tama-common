@@ -1365,11 +1365,7 @@ service vendor.imsrcsservice /vendor/bin/imsrcsd
     user radio
     group radio vendor_qti_diag log inet wakelock
 
-service vendor.ipacm /vendor/bin/ipacm
-    class main
-    user radio
-    group radio inet
-
+# vendor.ipacm is defined by the legacy IPA manager's ipacm.rc.
 service vendor.ipacm-diag /vendor/bin/ipacm-diag
     class main
     user radio

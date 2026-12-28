@@ -1,5 +1,7 @@
 cc_prebuilt_library_shared {
     name: "libperfmgr_prebuilt",
+    // Calcite uses Pixel's source-built libperfmgr for the AIDL power HAL.
+    enabled: false,
     stem: "libperfmgr",
     vendor: true,
     compile_multilib: "64",

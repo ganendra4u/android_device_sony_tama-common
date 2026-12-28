@@ -4,14 +4,18 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+TARGET_BOARD_PLATFORM := sdm845
+TARGET_KERNEL_VERSION := 4.9
+TARGET_HAS_6GB_RAM ?= false
+
 # Inherit from those products. Most specific first.
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
-$(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/aosp_base_telephony.mk)
 
 # Get non-open-source specific aspects
 $(call inherit-product-if-exists, vendor/sony/tama-common/tama-common-vendor.mk)
 
-# The Sony vendor package supplies WfdCommon and WfdService.
+# The Sony vendor package supplies the WfdCommon boot jar.
 TARGET_PROVIDES_WFD := true
 
 # Select the QCOM mount points and the same RFS links as the Sony vendor layout.
@@ -43,18 +47,12 @@ PRODUCT_MINIMIZE_JAVA_DEBUG_INFO := true
 PRODUCT_ART_TARGET_INCLUDE_DEBUG_BUILD := false
 USE_DEX2OAT_DEBUG := false
 
-# Disable Scudo
-PRODUCT_USE_SCUDO := false
-PRODUCT_DISABLE_SCUDO := true
-
 # Disable UFFD GC
 OVERRIDE_ENABLE_UFFD_GC := false
 PRODUCT_ENABLE_UFFD_GC := false
 
 # Overlays
-DEVICE_PACKAGE_OVERLAYS += \
-    $(LOCAL_PATH)/overlay \
-    $(LOCAL_PATH)/overlay-lineage
+DEVICE_PACKAGE_OVERLAYS += $(LOCAL_PATH)/overlay
 
 PRODUCT_ENFORCE_RRO_TARGETS := *
 
@@ -240,9 +238,23 @@ PRODUCT_PACKAGES += \
     sensor_json_transfer.sh \
     ueventd.qcom.rc
 
-# Configstore
-PRODUCT_PACKAGES += \
-    disable_configstore
+# Tama supplies its own display, GNSS, GPU, media, DSP, USB and secure services.
+# The stock Qualcomm prebuilts below depend on stacks for other platforms.
+PRODUCT_SOURCE_ROOT_DIRS += \
+    -vendor/qcom/common/vendor/adreno \
+    -vendor/qcom/common/vendor/display/4.14 \
+    -vendor/qcom/common/vendor/display/4.19 \
+    -vendor/qcom/common/vendor/display/5.4 \
+    -vendor/qcom/common/vendor/display/5.10 \
+    -vendor/qcom/common/vendor/display/5.15 \
+    -vendor/qcom/common/vendor/dsprpcd \
+    -vendor/qcom/common/vendor/gps-legacy \
+    -vendor/qcom/common/vendor/keymaster \
+    -vendor/qcom/common/vendor/media \
+    -vendor/qcom/common/vendor/qseecomd \
+    -vendor/qcom/common/vendor/qseecomd-legacy \
+    -vendor/qcom/common/vendor/perf \
+    -vendor/qcom/opensource/usb/etc
 
 # Display
 PRODUCT_PACKAGES += \
@@ -303,10 +315,6 @@ PRODUCT_PACKAGES += \
     libhidltransport.vendor \
     libhwbinder \
     libhwbinder.vendor
-
-# HotwordEnrollement app permissions
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/permissions/privapp-permissions-hotword.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/privapp-permissions-hotword.xml
 
 # IPA
 PRODUCT_PACKAGES += \
@@ -404,7 +412,6 @@ PRODUCT_PACKAGES += \
 # Power
 PRODUCT_PACKAGES += \
     android.hardware.power-service.lineage-libperfmgr \
-    libperfmgr_prebuilt \
     android.hardware.power@1.3.vendor \
     libqti-perfd-client
 
@@ -470,22 +477,13 @@ PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
 PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH) \
     hardware/google/interfaces \
-    hardware/google/pixel \
+    hardware/google/pixel/power-libperfmgr \
     hardware/lineage/interfaces/power-libperfmgr \
-    hardware/qcom-caf/common/libqti-perfd-client
-
-# Telephony
-PRODUCT_PACKAGES += \
-    ims-ext-common \
-    ims_ext_common.xml \
-    qti-telephony-hidl-wrapper \
-    qti_telephony_hidl_wrapper.xml \
-    qti-telephony-utils \
-    qti_telephony_utils.xml \
-    telephony-ext
-
-PRODUCT_BOOT_JARS += \
-    telephony-ext
+    hardware/qcom-caf/common/libqti-perfd-client \
+    hardware/qcom-caf/sdm845 \
+    hardware/qcom/wlan/qcwcn \
+    vendor/qcom/opensource/data-ipa-cfg-mgr-legacy \
+    vendor/qcom/opensource/display
 
 # Tethering
 PRODUCT_PACKAGES += \

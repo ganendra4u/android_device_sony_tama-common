@@ -9,11 +9,11 @@ Existing build wrappers can keep calling
 `bash device/sony/tama-common/patches/apply.sh apply` for a read-only
 dependency check. `revert` leaves the checkout untouched.
 
-Apollo defaults to file-based encryption on Linux 4.9. Apollo product
-configuration automatically prepares init and vold after a sync. Before
-lunch, `apply` accepts compatible clean sources. After lunch, `check` verifies
-that FBE support is present. See `device/sony/apollo/compat/fbe/README.md`
-for details and clean-install requirements.
+Apollo defaults to file-based encryption on Linux 4.9. After syncing the
+Calcite recipe and before lunch, run `bash device/sony/apollo/compat/prepare.sh`.
+This prepares the HAL dependencies, exports kernel headers and applies the
+platform patches. Product configuration checks init and vold without editing
+them. See `device/sony/apollo/compat/fbe/README.md` for clean-install requirements.
 
 - `nfc/` supplies the CXD22xx HAL, init service, firmware and FeliCa files.
   `rootdir/` installs `libnfc-nci.conf` and the device permissions.
@@ -27,6 +27,9 @@ for details and clean-install requirements.
   `libui.vendor_legacy_graphic_buffer_layout`. On a different ROM, check
   both options and how libmeminfo handles an absent GPU BPF map. Sony's
   32-bit `libsomc_chokoballpal` allocates only 160 bytes per `GraphicBuffer`.
+- `device/sony/apollo/compat/kernel/prepare-headers.sh` exports the Sony 4.9
+  Qualcomm UAPI and audio headers required by Soong and Make HALs. Run it after
+  syncing kernel sources; its generated header directories are ignored.
 - Keep the matching `vendor/sony/tama-common` checkout. `extract-files.py`
   routes three EGL calls in `libsomc_chokoballcmn` through the 32-bit
   `libtama_camera_egl` library in `camera/`. This serializes display lookup,

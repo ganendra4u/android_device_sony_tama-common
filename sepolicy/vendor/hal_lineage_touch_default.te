@@ -1,1 +1,11 @@
+hal_attribute(lineage_touch)
+type hal_lineage_touch_default, domain;
+type hal_lineage_touch_default_exec, exec_type, vendor_file_type, file_type;
+type hal_lineage_touch_service, service_manager_type, hal_service_type;
+init_daemon_domain(hal_lineage_touch_default)
+hal_server_domain(hal_lineage_touch_default, hal_lineage_touch)
+hal_attribute_service(hal_lineage_touch, hal_lineage_touch_service)
+binder_call(hal_lineage_touch_default, servicemanager)
+binder_call(hal_lineage_touch_client, hal_lineage_touch_server)
+
 allow hal_lineage_touch_default sysfs_touch_glove_mode:file rw_file_perms;
