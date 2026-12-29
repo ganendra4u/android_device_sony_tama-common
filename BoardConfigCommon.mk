@@ -69,6 +69,7 @@ TARGET_BOARD_PLATFORM_GPU := qcom-adreno630
 AUDIO_FEATURE_ENABLED_AAC_ADTS_OFFLOAD := true
 AUDIO_FEATURE_ENABLED_AUDIOSPHERE := true
 AUDIO_FEATURE_ENABLED_EXTENDED_COMPRESS_FORMAT := true
+$(call soong_config_set_bool,tinycompress,enable_extended_compress_format,true)
 AUDIO_FEATURE_ENABLED_PROXY_DEVICE := true
 # audio/Android.mk builds the Qualcomm sources with a module-local C flag.
 # Do not also export Qualcomm's identically named Soong module to Make.
@@ -210,6 +211,8 @@ OVERRIDE_RS_DRIVER := libRSDriver_adreno.so
 ENABLE_VENDOR_RIL_SERVICE := true
 TARGET_PROVIDES_QTI_TELEPHONY_JAR := true
 TARGET_USES_PRE_UPLINK_FEATURES_NETMGRD := true
+# Sony's ADPL and netmgr binaries use the legacy RMNET data interface.
+$(call soong_config_set_bool,rmnetctl,old_rmnet_data,true)
 
 # Security patch level
 VENDOR_SECURITY_PATCH := $(PLATFORM_SECURITY_PATCH)
